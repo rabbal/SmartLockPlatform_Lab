@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.AspNetCore.Mvc.Formatters;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using SmartLockPlatform.Host.Authentication;
 using SmartLockPlatform.Host.Authorization;
 using SmartLockPlatform.Host.Authorization.ResourceBased;
@@ -64,8 +64,11 @@ public static class DependencyInjection
         var authentication = configuration.GetSection("Authentication");
         services.Configure<TokenOptions>(options => authentication.Bind(options));
 
-        var signingKey =
-            new SymmetricSecurityKey(Encoding.UTF8.GetBytes(authentication[nameof(TokenOptions.SigningKey)] ?? throw new InvalidOperationException()));
+        var key = authentication[nameof(TokenOptions.SigningKey)];
+        if (string.IsNullOrWhiteSpace(key) || Encoding.UTF8.GetByteCount(key) < 32)
+            throw new InvalidOperationException("Set Authentication:SigningKey to at least 32 bytes for HS256.");
+
+        var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
 
         var tokenValidationParameters = new TokenValidationParameters
         {
@@ -169,19 +172,9 @@ public static class DependencyInjection
                     Description =
                         "JWT Authorization header using the Bearer scheme. Example: \"Authorization: Bearer {token}\"",
                 });
-            c.AddSecurityRequirement(new OpenApiSecurityRequirement
+            c.AddSecurityRequirement(document => new OpenApiSecurityRequirement
             {
-                {
-                    new OpenApiSecurityScheme
-                    {
-                        Reference = new OpenApiReference
-                        {
-                            Type = ReferenceType.SecurityScheme,
-                            Id = "Bearer"
-                        }
-                    },
-                    new List<string>()
-                }
+                [new OpenApiSecuritySchemeReference("Bearer", document)] = []
             });
         });
 

@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using SmartLockPlatform.Application.Queries;
 using SmartLockPlatform.Application.Queries.DTO;

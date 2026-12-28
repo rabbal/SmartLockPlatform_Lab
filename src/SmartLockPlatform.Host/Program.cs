@@ -1,5 +1,5 @@
+using Asp.Versioning;
 using Hellang.Middleware.ProblemDetails;
-using Microsoft.AspNetCore.Mvc;
 using Serilog;
 using SmartLockPlatform.Application;
 using SmartLockPlatform.Host;
@@ -33,12 +33,16 @@ try
     services.AddApiVersioning(options =>
     {
         options.DefaultApiVersion = new ApiVersion(1, 0);
-        options.AssumeDefaultVersionWhenUnspecified = true;
+        options.ApiVersionReader = new UrlSegmentApiVersionReader();
         options.ReportApiVersions = true;
-    });
+    }).AddMvc();
 
     services.AddHealthChecks();
-    services.AddAutoMapper(expression => { expression.AddProfile<MappingProfile>(); });
+    services.AddAutoMapper(expression =>
+    {
+        expression.AddProfile<MappingProfile>();
+        expression.LicenseKey = builder.Configuration["AutoMapper:LicenseKey"];
+    });
     var app = builder.Build();
 
     app.UseProblemDetails();
@@ -51,6 +55,7 @@ try
 
     app.UseHttpsRedirection();
 
+    app.UseAuthentication();
     app.UseAuthorization();
 
     app.MapControllers();
@@ -64,9 +69,10 @@ try
 
     await app.RunAsync();
 }
-catch (Exception ex)
+catch (Exception ex) when (ex is not HostAbortedException)
 {
     Log.Fatal(ex, "Application terminated unexpectedly");
+    throw;
 }
 finally
 {

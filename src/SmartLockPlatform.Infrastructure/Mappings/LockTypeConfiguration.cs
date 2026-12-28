@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SmartLockPlatform.Domain.Sites;
+using Lock = SmartLockPlatform.Domain.Sites.Lock;
 
 namespace SmartLockPlatform.Infrastructure.Mappings;
 

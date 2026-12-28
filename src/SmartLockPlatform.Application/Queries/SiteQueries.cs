@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SmartLockPlatform.Application.Base;
 using SmartLockPlatform.Application.Queries.DTO;
 using SmartLockPlatform.Domain.Sites;
+using Lock = SmartLockPlatform.Domain.Sites.Lock;
 
 namespace SmartLockPlatform.Application.Queries;
 

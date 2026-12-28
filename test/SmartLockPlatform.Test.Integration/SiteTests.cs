@@ -27,7 +27,7 @@ public class SiteTests : IClassFixture<TestingWebAppFactory<Program>>
             {
                 builder.ConfigureTestServices(services =>
                 {
-                    services.AddAuthentication(defaultScheme: "TestScheme")
+                    services.AddAuthentication(options => options.DefaultAuthenticateScheme = "TestScheme")
                         .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(
                             "TestScheme", options => { });
                 });
