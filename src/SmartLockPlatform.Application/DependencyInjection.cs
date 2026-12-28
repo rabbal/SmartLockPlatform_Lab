@@ -33,7 +33,7 @@ public static class DependencyInjection
             .HandleTransientHttpError()
             .CircuitBreakerAsync(5, TimeSpan.FromSeconds(30));
 
-        services.AddRefitClient<ISmartMqttClient>()
+        services.AddRefitGeneratedClient<ISmartMqttClient>(SmartMqttJsonContext.Default)
             .ConfigureHttpClient((sp, client) =>
             {
                 var options = sp.GetRequiredService<IOptions<SmartMqttClientOptions>>();

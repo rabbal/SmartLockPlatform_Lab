@@ -2,7 +2,6 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using MQTTnet;
-using MQTTnet.Client;
 using MQTTnet.Protocol;
 
 namespace SmartLockPlatform.Mqtt.Controllers.V1;
@@ -13,7 +12,7 @@ public class LocksController : ControllerBase
     private readonly MqttClientOptions _options;
     private readonly IMqttClient _client;
 
-    public LocksController(MqttFactory factory, MqttClientOptions options)
+    public LocksController(MqttClientFactory factory, MqttClientOptions options)
     {
         _options = options;
         _client = factory.CreateMqttClient();

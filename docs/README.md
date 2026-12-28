@@ -1,5 +1,47 @@
 # SmartLockPlatfrom with an MVP mindset
 
+## Running on .NET 11
+
+Use the .NET 11 SDK and run these commands from the repository root.
+
+```sh
+dotnet build src/SmartLockPlatform.sln -c Release
+dotnet test src/SmartLockPlatform.sln -c Release --no-build
+```
+
+Integration tests use a PostgreSQL 17 container by default. To run without Docker, set
+`SMARTLOCK_TEST_POSTGRES` to an Npgsql connection string for a disposable PostgreSQL
+server. The test role needs permission to connect to the `postgres` database and create
+databases. Each fixture creates and drops its own database. Tests generate their own
+signing key and substitute a fake MQTT client.
+
+### API and MQTT services
+
+Set `ConnectionStrings__Npgsql` to a local lab database. The API applies migrations
+at startup and seeds a demo administrator. Keep this environment isolated.
+Provide a random `Authentication__SigningKey` of at least 32 UTF-8 bytes.
+Use the same secret across instances and restarts to keep tokens valid. Supply your
+AutoMapper license key through `AutoMapper__LicenseKey`. Keep secrets out of Git.
+
+For a temporary development key and an HTTP-only run in a local shell, use
+
+```sh
+export Authentication__SigningKey="$(openssl rand -base64 32)"
+dotnet run --project src/SmartLockPlatform.Host --launch-profile http
+```
+
+Open [Swagger](http://localhost:5062/swagger) in development. To exercise the MQTT
+bridge, start a lab broker with WebSockets on `ws://localhost:8083/mqtt` and run
+`dotnet run --project src/SmartLockPlatform.Mqtt --launch-profile http` in another
+terminal. The API calls the bridge on port 5298.
+
+Build either container using `src` as the build context.
+
+```sh
+docker build -f src/SmartLockPlatform.Host/Dockerfile -t smartlock-host src
+docker build -f src/SmartLockPlatform.Mqtt/Dockerfile -t smartlock-mqtt src
+```
+
 ## Architecture
 
 ### C4 Model

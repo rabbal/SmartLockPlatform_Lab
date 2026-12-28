@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json.Serialization;
 using FluentAssertions;
@@ -30,7 +31,7 @@ public class AuthTests : IClassFixture<TestingWebAppFactory<Program>>
     }
 
     [Fact]
-    public async Task Should_get_access_token_with_super_admin_credentials()
+    public async Task Should_issue_and_accept_access_token_with_super_admin_credentials()
     {
         //Arrange
         var client = _factory.CreateClient();
@@ -44,6 +45,10 @@ public class AuthTests : IClassFixture<TestingWebAppFactory<Program>>
         var token = await response.Content.ReadFromJsonAsync<Token>();
         token.Should().NotBeNull();
         token!.Value.Should().NotBeEmpty();
+
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.Value);
+        var search = await client.GetAsync("api/v1.0/users/search?search_term=admin");
+        search.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 }
 

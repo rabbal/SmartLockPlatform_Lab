@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Options;
 using MQTTnet;
-using MQTTnet.Client;
 
 namespace SmartLockPlatform.Mqtt;
 
@@ -11,7 +10,7 @@ public class MqttClientHostedService : BackgroundService
     private readonly IOptions<MqttClientSubscribeOptions> _subscribeOptions;
 
     public MqttClientHostedService(
-        MqttFactory factory,
+        MqttClientFactory factory,
         MqttClientOptions options,
         IOptions<MqttClientSubscribeOptions> subscribeOptions)
     {

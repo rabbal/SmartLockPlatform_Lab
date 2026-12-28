@@ -13,6 +13,7 @@
 **/*.jfm
 **/azds.yaml
 **/bin
+**/Logs
 **/charts
 **/docker-compose*
 **/Dockerfile*

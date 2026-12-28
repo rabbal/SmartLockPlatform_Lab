@@ -15,6 +15,7 @@ public class UserTests
         //Arrange
         var email = Email.Create("admin@example.com").Data!;
         const string plainPassword = "@dmIn123";
+        _passwordHashAlgorithm.Setup(a => a.HashPassword(plainPassword)).Returns("test-hash");
         var password = Password.Create(plainPassword, PasswordOptions.CreateUnrestraint()).Data!;
         var firstName = new FirstName("first name1");
         var lastName = new LastName("last name1");
@@ -27,8 +28,9 @@ public class UserTests
         user.FirstName.Should().Be(firstName);
         user.LastName.Should().Be(lastName);
         user.Email.Should().Be(email);
-        user.IsActive.Should().BeFalse();
+        user.IsAdmin.Should().BeTrue();
+        user.IsActive.Should().BeTrue();
         _passwordHashAlgorithm.Verify(a => a.HashPassword(plainPassword), Times.Once);
-        user.PasswordHash.Should().NotBeEmpty();
+        user.PasswordHash.Should().Be("test-hash");
     }
 }
